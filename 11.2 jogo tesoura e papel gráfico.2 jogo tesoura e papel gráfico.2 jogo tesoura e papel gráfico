@@ -1,0 +1,118 @@
+# Instala o Pygame com: python -m pip install pygame
+import os
+import random
+import pygame
+
+# Limpa a consola do Windows antes de abrir a janela do jogo.
+os.system("cls")
+
+# confirmar instalação do Pygame
+# python -m pip show pygame-ce
+
+# Inicializa os módulos do Pygame e cria uma janela.
+pygame.init()
+largura, altura = 800, 600
+ecra = pygame.display.set_mode((largura, altura))
+pygame.display.set_caption("Pedra, Papel e Tesoura")
+relogio = pygame.time.Clock()
+
+fonte = pygame.font.SysFont(None, 30)
+fonte_titulo = pygame.font.SysFont(None, 48)
+branco = (245, 248, 255)
+fundo = (20, 29, 49)
+azul = (52, 94, 160)
+azul_claro = (78, 131, 203)
+amarelo = (255, 213, 112)
+
+opcoes = ["Pedra", "Papel", "Tesoura"]
+vitorias = derrotas = empates = 0
+mensagem = "Escolhe uma jogada para começar!"
+escolhas = ""
+mostrar_regras = False
+
+# Cada retângulo define a posição e o tamanho de um botão.
+botoes = [pygame.Rect(85 + i * 215, 260, 200, 60) for i in range(3)]
+botao_regras = pygame.Rect(190, 470, 200, 50)
+botao_reiniciar = pygame.Rect(410, 470, 200, 50)
+
+def texto_centrado(texto, y, cor=branco, tipo=fonte):
+    """Desenha uma linha de texto centrada horizontalmente."""
+    imagem = tipo.render(texto, True, cor)
+    ecra.blit(imagem, imagem.get_rect(center=(largura // 2, y)))
+
+def desenhar_botao(retangulo, legenda):
+    # A cor muda quando o ponteiro do rato está sobre o botão.
+    cor = azul_claro if retangulo.collidepoint(pygame.mouse.get_pos()) else azul
+    pygame.draw.rect(ecra, cor, retangulo, border_radius=10)
+    imagem = fonte.render(legenda, True, branco)
+    ecra.blit(imagem, imagem.get_rect(center=retangulo.center))
+
+# O ciclo principal mantém a janela aberta e trata as ações do utilizador.
+a_correr = True
+while a_correr:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            a_correr = False
+        elif evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE:
+            a_correr = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+            if botao_regras.collidepoint(evento.pos):
+                mostrar_regras = not mostrar_regras
+            elif botao_reiniciar.collidepoint(evento.pos):
+                vitorias = derrotas = empates = 0
+                mensagem = "Escolhe uma jogada para começar!"
+                escolhas = ""
+                mostrar_regras = False
+            # Só é possível jogar quando as regras estão fechadas e ninguém ganhou.
+            elif not mostrar_regras and vitorias < 3 and derrotas < 3:
+                for indice, botao in enumerate(botoes):
+                    if botao.collidepoint(evento.pos):
+                        jogador = indice
+                        computador = random.randint(0, 2)
+                        escolhas = f"Jogador: {opcoes[jogador]}    Computador: {opcoes[computador]}"
+
+                        # Compara as escolhas e atualiza apenas o contador adequado.
+                        if jogador == computador:
+                            empates += 1
+                            mensagem = "Empate!"
+                        elif (jogador == 0 and computador == 2) or \
+                             (jogador == 1 and computador == 0) or \
+                             (jogador == 2 and computador == 1):
+                            vitorias += 1
+                            mensagem = "Ganhaste esta jogada!"
+                        else:
+                            derrotas += 1
+                            mensagem = "O computador ganhou esta jogada!"
+
+                        if vitorias == 3:
+                            mensagem = "Parabéns! Ganhaste o jogo!"
+                        elif derrotas == 3:
+                            mensagem = "O computador ganhou o jogo!"
+                        break
+
+    # Em cada repetição redesenhamos a janela com os valores atuais.
+    ecra.fill(fundo)
+    texto_centrado("PEDRA, PAPEL E TESOURA", 65, amarelo, fonte_titulo)
+    texto_centrado(f"Vitórias: {vitorias}    Derrotas: {derrotas}    Empates: {empates}", 125)
+
+    if mostrar_regras:
+        texto_centrado("REGRAS DO JOGO", 190, amarelo)
+        texto_centrado("Pedra ganha à tesoura; tesoura ganha ao papel.", 240)
+        texto_centrado("Papel ganha à pedra.", 280)
+        texto_centrado("Escolhas iguais dão empate.", 320)
+        texto_centrado("Ganha quem vencer 3 jogadas primeiro.", 360)
+    else:
+        texto_centrado(mensagem, 190, amarelo)
+        for botao, opcao in zip(botoes, opcoes):
+            desenhar_botao(botao, opcao)
+        texto_centrado(escolhas, 370)
+        if vitorias == 3 or derrotas == 3:
+            texto_centrado("Seleciona Reiniciar para jogar novamente.", 415)
+
+    desenhar_botao(botao_regras, "Voltar" if mostrar_regras else "Ver regras")
+    desenhar_botao(botao_reiniciar, "Reiniciar")
+    texto_centrado("Fecha a janela ou prime Esc para sair.", 565)
+    pygame.display.flip()  # Mostra no ecrã tudo o que foi desenhado.
+    relogio.tick(60)       # Limita o ciclo a 60 imagens por segundo.
+
+pygame.quit()
