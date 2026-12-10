@@ -27,55 +27,57 @@ while vitorias < 3 and derrotas <3:
     print("\n3 - Tesoura")
     print("\n4 - Ver as Regras")
     # try permite tratar uma entrada que não possa ser convertida pa
-try:
-    jogador = int(input("Escolhe uma opção: "))
-    # As opções de 1 a 3 correspondem a jogadas válidas.
-    if jogador >= 1 and jogador <= 3:
-        # randint inclui os dois limites: pode escolher 1, 2 ou 
-        computador = random.randint(1, 3)
-        # Os índices da lista começam em 0, por isso subtraímos
-        # As f-strings permitem inserir valores entre chavetas.
-        print(f"\nJogador: {opcoes[jogador - 1]}")
-        print(f"Computador: {opcoes[computador - 1]}")
+   
 
-        # Escolhas iguais resultam num empate.
-        if jogador == computador:
-            print("Empate!")
-            empates += 1
+    try:
+        jogador = int(input("Escolhe uma opção: "))
+        # As opções de 1 a 3 correspondem a jogadas válidas.
+        if jogador >= 1 and jogador <= 3:
+            # randint inclui os dois limites: pode escolher 1, 2 ou 
+            computador = random.randint(1, 3)
+            # Os índices da lista começam em 0, por isso subtraímos
+            # As f-strings permitem inserir valores entre chavetas.
+            print(f"\nJogador: {opcoes[jogador - 1]}")
+            print(f"Computador: {opcoes[computador - 1]}")
 
-        # O jogador ganha com pedra contra tesoura, papel contra pedra
-        # Ou tesoura contra papel. O operador or aceita qualquer
-        elif (jogador == 1 and computador == 3) or \
-             (jogador == 2 and computador == 1) or \
-             (jogador == 3 and computador == 2) or \
-           print("Ganhaste esta jogada!"):
-           vitorias += 1
+            # Escolhas iguais resultam num empate.
+            if jogador == computador:
+                print("Empate!")
+                empates += 1
 
-        # Se não houve impate nem vitória de jogador
+            # O jogador ganha com pedra contra tesoura, papel contra pedra
+            # Ou tesoura contra papel. O operador or aceita qualquer
+            elif (jogador == 1 and computador == 3) or \
+                (jogador == 2 and computador == 1) or \
+                (jogador == 3 and computador == 2) or \
+                print("Ganhaste esta jogada!"):
+                vitorias += 1
+ 
+            # Se não houve impate nem vitória de jogador
+            else:
+                print("O computador ganhou!")
+                derrotas += 1
+
+            print("\n----- Resultados -----")
+            print(f"Vitórias: {vitorias}")
+            print(f"Derrotas: {derrotas}")
+            print(f"Empates: {empates}")
+
+        # Consultar as regras não altera os contadores.
+        elif jogador == 4:
+            print("\n----- REGRAS DE JOGO -----")
+            print("Pedra ganha à Tesoura")
+            print("Tesoura ganha à Papel")
+            print("Papel ganha à Pedra")
+            print("Se as escolhas foram iguais, há empate.")
+            print("Ganha ao primeiro a vencer 3 jogadas.")
+
         else:
-            print("O computador ganhou!")
-            derrotas += 1
+            print("Escolhe uma opção entre 1 e 4!")
 
-        print("\n----- Resultados -----")
-        print(f"Vitórias: {Vitorias}")
-        print(f"Derrotas: {Derrotas}")
-        print(f"Empates: {empates}")
-
-    # Consultar as regras não altera os contadores.
-    elif jogador == 4:
-        print("\n----- REGRAS DE JOGO -----")
-        print("Pedra ganha à Tesoura")
-        print("Tesoura ganha à Papel")
-        print("Papel ganha à Pedra")
-        print("Se as escolhas foram iguais, há empate.")
-        print("Ganha ao primeiro a vencer 3 jogadas.")
-
-    else:
-        print("Escolhe uma opção entre 1 e 4!")
-
-# int() gera ValueError quando o texto introduzido não é um inteiro
-except ValueError:
-    print("Erro! Deves introduzir um número inteiro.")
+    # int() gera ValueError quando o texto introduzido não é um inteiro
+    except ValueError:
+        print("Erro! Deves introduzir um número inteiro.")
 
 print("\n===== FIM DE JOGO =====")
 
